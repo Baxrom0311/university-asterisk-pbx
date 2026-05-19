@@ -10,6 +10,7 @@ services:
       - ./config/sip.conf:/etc/asterisk/sip.conf
       - ./config/extensions.conf:/etc/asterisk/extensions.conf
       - ./config/voicemail.conf:/etc/asterisk/voicemail.conf
+      - ./config/queues.conf:/etc/asterisk/queues.conf
       - ./recordings:/var/spool/asterisk/monitor
     restart: unless-stopped
 

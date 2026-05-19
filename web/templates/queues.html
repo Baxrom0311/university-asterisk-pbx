@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Navbatlar - Universitet PBX</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: #1a1a2e; color: #eee; }
+        .sidebar { position: fixed; left: 0; top: 0; width: 220px; height: 100vh; background: #16213e; padding: 20px 0; }
+        .sidebar h2 { color: #4fc3f7; text-align: center; padding: 15px; font-size: 16px; border-bottom: 1px solid #0f3460; }
+        .sidebar a { display: block; padding: 12px 25px; color: #aaa; text-decoration: none; transition: 0.3s; }
+        .sidebar a:hover, .sidebar a.active { background: #0f3460; color: #4fc3f7; border-left: 3px solid #4fc3f7; }
+        .main { margin-left: 220px; padding: 30px; }
+        h1 { color: #4fc3f7; margin-bottom: 20px; }
+        .queue-card { background: #16213e; border-radius: 12px; padding: 20px; margin-bottom: 20px; border: 1px solid #0f3460; }
+        .queue-card h3 { color: #4fc3f7; margin-bottom: 10px; }
+        .queue-card .stats { display: flex; gap: 20px; margin-bottom: 15px; }
+        .queue-card .stat { text-align: center; }
+        .queue-card .stat .val { font-size: 24px; font-weight: bold; color: #ffa726; }
+        .queue-card .stat .lbl { font-size: 11px; color: #888; }
+        .member { padding: 8px 15px; background: #1a1a2e; border-radius: 6px; margin: 4px 0; display: flex; justify-content: space-between; }
+        .badge { padding: 2px 8px; border-radius: 10px; font-size: 11px; }
+        .badge-avail { background: #1b5e20; color: #66bb6a; }
+        .badge-unavail { background: #b71c1c33; color: #ef5350; }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <h2>🎓 Universitet PBX</h2>
+        <a href="/">📊 Dashboard</a>
+        <a href="/extensions">📞 Extensionlar</a>
+        <a href="/queues" class="active">📋 Navbatlar</a>
+        <a href="/cdr">📋 Qo'ng'iroqlar</a>
+        <a href="/monitoring">🖥 Monitoring</a>
+    </div>
+    <div class="main">
+        <h1>📋 Qo'ng'iroq Navbatlari</h1>
+        {% for q in queues %}
+        <div class="queue-card">
+            <h3>{{ q.name }}</h3>
+            <div class="stats">
+                <div class="stat"><div class="val">{{ q.calls }}</div><div class="lbl">Kutayotganlar</div></div>
+                <div class="stat"><div class="val">{{ q.completed }}</div><div class="lbl">Javob berilgan</div></div>
+                <div class="stat"><div class="val">{{ q.abandoned }}</div><div class="lbl">Tashlab ketilgan</div></div>
+                <div class="stat"><div class="val">{{ q.holdtime }}s</div><div class="lbl">O'rtacha kutish</div></div>
+            </div>
+            <div>
+                {% for m in q.members %}
+                <div class="member">
+                    <span>{{ m.name }}</span>
+                    <span class="badge {{ 'badge-avail' if m.status == 'Available' else 'badge-unavail' }}">{{ m.status }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    <script>setTimeout(() => location.reload(), 5000);</script>
+</body>
+</html>

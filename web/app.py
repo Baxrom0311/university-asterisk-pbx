@@ -158,6 +158,33 @@ def cdr_list():
     db.close()
     return render_template('cdr.html', records=records)
 
+@app.route('/queues')
+def queues_page():
+    raw = run_asterisk("queue show")
+    queues = []
+    current = None
+    for line in raw.split('\n'):
+        if 'has' in line and 'calls' in line and 'strategy' in line:
+            name = line.split(' has ')[0].strip()
+            calls = line.split('has ')[1].split(' calls')[0]
+            parts = line.split(',')
+            holdtime = '0'
+            completed = '0'
+            abandoned = '0'
+            for p in parts:
+                if 'holdtime' in p: holdtime = p.strip().split('s ')[0].split('(')[0].strip()
+                if 'C:' in p: completed = p.split('C:')[1].strip()
+                if 'A:' in p: abandoned = p.split('A:')[1].strip().split(',')[0]
+            current = {'name': name, 'calls': calls, 'holdtime': holdtime, 'completed': completed, 'abandoned': abandoned, 'members': []}
+            queues.append(current)
+        elif current and 'SIP/' in line:
+            member_name = line.strip().split(' ')[0]
+            status = 'Unavailable'
+            if 'Not in use' in line: status = 'Available'
+            elif 'In use' in line: status = 'Band'
+            current['members'].append({'name': member_name, 'status': status})
+    return render_template('queues.html', queues=queues)
+
 @app.route('/monitoring')
 def monitoring():
     peers = run_asterisk("sip show peers")
