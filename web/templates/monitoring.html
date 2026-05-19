@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monitoring - Universitet PBX</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: #1a1a2e; color: #eee; }
+        .sidebar { position: fixed; left: 0; top: 0; width: 220px; height: 100vh; background: #16213e; padding: 20px 0; }
+        .sidebar h2 { color: #4fc3f7; text-align: center; padding: 15px; font-size: 16px; border-bottom: 1px solid #0f3460; }
+        .sidebar a { display: block; padding: 12px 25px; color: #aaa; text-decoration: none; transition: 0.3s; }
+        .sidebar a:hover, .sidebar a.active { background: #0f3460; color: #4fc3f7; border-left: 3px solid #4fc3f7; }
+        .main { margin-left: 220px; padding: 30px; }
+        h1 { color: #4fc3f7; margin-bottom: 20px; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .box { background: #16213e; border-radius: 12px; padding: 20px; border: 1px solid #0f3460; }
+        .box h3 { color: #4fc3f7; margin-bottom: 12px; font-size: 14px; }
+        .box pre { color: #aaa; font-size: 12px; white-space: pre-wrap; max-height: 300px; overflow-y: auto; }
+        .indicator { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; }
+        .indicator.green { background: #66bb6a; box-shadow: 0 0 6px #66bb6a; }
+        .status-bar { background: #0f3460; padding: 10px 20px; border-radius: 8px; margin-bottom: 20px; display: flex; align-items: center; gap: 20px; }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <h2>🎓 Universitet PBX</h2>
+        <a href="/">📊 Dashboard</a>
+        <a href="/extensions">📞 Extensionlar</a>
+        <a href="/cdr">📋 Qo'ng'iroqlar</a>
+        <a href="/monitoring" class="active">🖥 Monitoring</a>
+    </div>
+    <div class="main">
+        <h1>🖥 Server Monitoring</h1>
+        
+        <div class="status-bar">
+            <span><span class="indicator green"></span>Asterisk Server: ISHLAYAPTI</span>
+            <span>{{ version }}</span>
+        </div>
+
+        <div class="grid">
+            <div class="box">
+                <h3>📡 SIP Peers</h3>
+                <pre>{{ peers }}</pre>
+            </div>
+            <div class="box">
+                <h3>📞 Faol Kanallar</h3>
+                <pre>{{ channels }}</pre>
+            </div>
+            <div class="box">
+                <h3>⏱ Uptime</h3>
+                <pre>{{ uptime }}</pre>
+            </div>
+            <div class="box">
+                <h3>🎵 Audio Codeclar</h3>
+                <pre>{{ codecs }}</pre>
+            </div>
+        </div>
+    </div>
+    <script>
+        setTimeout(() => location.reload(), 10000);
+    </script>
+</body>
+</html>

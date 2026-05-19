@@ -1,0 +1,5 @@
+data/*.db
+recordings/*.wav
+__pycache__/
+*.pyc
+.DS_Store

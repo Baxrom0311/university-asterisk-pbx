@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Extensionlar - Universitet PBX</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: #1a1a2e; color: #eee; }
+        .sidebar { position: fixed; left: 0; top: 0; width: 220px; height: 100vh; background: #16213e; padding: 20px 0; }
+        .sidebar h2 { color: #4fc3f7; text-align: center; padding: 15px; font-size: 16px; border-bottom: 1px solid #0f3460; }
+        .sidebar a { display: block; padding: 12px 25px; color: #aaa; text-decoration: none; transition: 0.3s; }
+        .sidebar a:hover, .sidebar a.active { background: #0f3460; color: #4fc3f7; border-left: 3px solid #4fc3f7; }
+        .main { margin-left: 220px; padding: 30px; }
+        h1 { color: #4fc3f7; margin-bottom: 20px; }
+        table { width: 100%; border-collapse: collapse; background: #16213e; border-radius: 12px; overflow: hidden; }
+        th, td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #0f3460; }
+        th { background: #0f3460; color: #4fc3f7; font-size: 13px; }
+        td { font-size: 14px; }
+        .badge { padding: 3px 10px; border-radius: 12px; font-size: 11px; }
+        .badge-online { background: #1b5e20; color: #66bb6a; }
+        .badge-offline { background: #b71c1c33; color: #ef5350; }
+        .btn { padding: 6px 14px; border: none; border-radius: 6px; cursor: pointer; font-size: 12px; }
+        .btn-danger { background: #c62828; color: white; }
+        .btn-primary { background: #1565c0; color: white; }
+        .form-box { background: #16213e; border-radius: 12px; padding: 20px; margin-bottom: 20px; border: 1px solid #0f3460; }
+        .form-box h3 { color: #4fc3f7; margin-bottom: 15px; }
+        .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 10px; }
+        input { padding: 8px 12px; border: 1px solid #0f3460; border-radius: 6px; background: #1a1a2e; color: #eee; width: 100%; }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <h2>🎓 Universitet PBX</h2>
+        <a href="/">📊 Dashboard</a>
+        <a href="/extensions" class="active">📞 Extensionlar</a>
+        <a href="/cdr">📋 Qo'ng'iroqlar</a>
+        <a href="/monitoring">🖥 Monitoring</a>
+    </div>
+    <div class="main">
+        <h1>📞 SIP Extensionlar</h1>
+        
+        <div class="form-box">
+            <h3>Yangi Extension Qo'shish</h3>
+            <form method="POST" action="/extensions/add">
+                <div class="form-row">
+                    <input name="extension" placeholder="Extension (masalan: 109)" required>
+                    <input name="name" placeholder="Ism (masalan: Rektor)" required>
+                    <input name="department" placeholder="Bo'lim" required>
+                    <input name="password" placeholder="Parol" required>
+                    <input name="email" placeholder="Email" type="email">
+                    <button class="btn btn-primary" type="submit">+ Qo'shish</button>
+                </div>
+            </form>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Extension</th>
+                    <th>Ism</th>
+                    <th>Bo'lim</th>
+                    <th>Email</th>
+                    <th>Holat</th>
+                    <th>Amal</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ext in extensions %}
+                <tr>
+                    <td><strong>{{ ext.extension }}</strong></td>
+                    <td>{{ ext.name }}</td>
+                    <td>{{ ext.department }}</td>
+                    <td>{{ ext.email }}</td>
+                    <td>
+                        {% if ext.extension in peers and 'OK' in peers %}
+                            <span class="badge badge-online">Online</span>
+                        {% else %}
+                            <span class="badge badge-offline">Offline</span>
+                        {% endif %}
+                    </td>
+                    <td><a href="/extensions/delete/{{ ext.extension }}" class="btn btn-danger" onclick="return confirm('Ishonchingiz komilmi?')">O'chirish</a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>

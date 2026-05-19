@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CDR - Universitet PBX</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: #1a1a2e; color: #eee; }
+        .sidebar { position: fixed; left: 0; top: 0; width: 220px; height: 100vh; background: #16213e; padding: 20px 0; }
+        .sidebar h2 { color: #4fc3f7; text-align: center; padding: 15px; font-size: 16px; border-bottom: 1px solid #0f3460; }
+        .sidebar a { display: block; padding: 12px 25px; color: #aaa; text-decoration: none; transition: 0.3s; }
+        .sidebar a:hover, .sidebar a.active { background: #0f3460; color: #4fc3f7; border-left: 3px solid #4fc3f7; }
+        .main { margin-left: 220px; padding: 30px; }
+        h1 { color: #4fc3f7; margin-bottom: 20px; }
+        table { width: 100%; border-collapse: collapse; background: #16213e; border-radius: 12px; overflow: hidden; }
+        th, td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #0f3460; }
+        th { background: #0f3460; color: #4fc3f7; font-size: 13px; }
+        .badge { padding: 3px 10px; border-radius: 12px; font-size: 11px; }
+        .badge-answered { background: #1b5e20; color: #66bb6a; }
+        .badge-missed { background: #b71c1c33; color: #ef5350; }
+        .badge-busy { background: #e65100; color: #ffa726; }
+        .empty { text-align: center; padding: 40px; color: #666; }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <h2>🎓 Universitet PBX</h2>
+        <a href="/">📊 Dashboard</a>
+        <a href="/extensions">📞 Extensionlar</a>
+        <a href="/cdr" class="active">📋 Qo'ng'iroqlar</a>
+        <a href="/monitoring">🖥 Monitoring</a>
+    </div>
+    <div class="main">
+        <h1>📋 Qo'ng'iroqlar Jurnali (CDR)</h1>
+        <table>
+            <thead>
+                <tr>
+                    <th>Sana/Vaqt</th>
+                    <th>Kimdan</th>
+                    <th>Kimga</th>
+                    <th>Davomiylik</th>
+                    <th>Holat</th>
+                    <th>Yozuv</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if records %}
+                {% for r in records %}
+                <tr>
+                    <td>{{ r.call_date }}</td>
+                    <td>{{ r.src }}</td>
+                    <td>{{ r.dst }}</td>
+                    <td>{{ r.duration }}s</td>
+                    <td>
+                        {% if r.status == 'ANSWERED' %}
+                            <span class="badge badge-answered">Javob berildi</span>
+                        {% elif r.status == 'MISSED' %}
+                            <span class="badge badge-missed">O'tkazib yuborildi</span>
+                        {% else %}
+                            <span class="badge badge-busy">Band</span>
+                        {% endif %}
+                    </td>
+                    <td>{% if r.recording_file %}🎵{% else %}-{% endif %}</td>
+                </tr>
+                {% endfor %}
+                {% else %}
+                <tr><td colspan="6" class="empty">Hozircha qo'ng'iroqlar yo'q</td></tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>

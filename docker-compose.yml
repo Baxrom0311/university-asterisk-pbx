@@ -1,0 +1,27 @@
+services:
+  asterisk:
+    build: .
+    container_name: university-pbx
+    ports:
+      - "5060:5060/udp"
+      - "5060:5060/tcp"
+      - "10000-10050:10000-10050/udp"
+    volumes:
+      - ./config/sip.conf:/etc/asterisk/sip.conf
+      - ./config/extensions.conf:/etc/asterisk/extensions.conf
+      - ./config/voicemail.conf:/etc/asterisk/voicemail.conf
+      - ./recordings:/var/spool/asterisk/monitor
+    restart: unless-stopped
+
+  web:
+    build: ./web
+    container_name: university-pbx-web
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./config:/app/config
+      - ./data:/app/data
+      - /var/run/docker.sock:/var/run/docker.sock
+    depends_on:
+      - asterisk
+    restart: unless-stopped

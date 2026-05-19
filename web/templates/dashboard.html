@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Universitet PBX - Boshqaruv Paneli</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: #1a1a2e; color: #eee; }
+        .sidebar { position: fixed; left: 0; top: 0; width: 220px; height: 100vh; background: #16213e; padding: 20px 0; }
+        .sidebar h2 { color: #4fc3f7; text-align: center; padding: 15px; font-size: 16px; border-bottom: 1px solid #0f3460; }
+        .sidebar a { display: block; padding: 12px 25px; color: #aaa; text-decoration: none; transition: 0.3s; }
+        .sidebar a:hover, .sidebar a.active { background: #0f3460; color: #4fc3f7; border-left: 3px solid #4fc3f7; }
+        .main { margin-left: 220px; padding: 30px; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        .header h1 { font-size: 24px; color: #4fc3f7; }
+        .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 30px; }
+        .card { background: #16213e; border-radius: 12px; padding: 25px; text-align: center; border: 1px solid #0f3460; }
+        .card .number { font-size: 36px; font-weight: bold; color: #4fc3f7; }
+        .card .label { color: #888; margin-top: 8px; font-size: 14px; }
+        .card.green .number { color: #66bb6a; }
+        .card.orange .number { color: #ffa726; }
+        .card.red .number { color: #ef5350; }
+        .status-box { background: #16213e; border-radius: 12px; padding: 20px; border: 1px solid #0f3460; }
+        .status-box h3 { color: #4fc3f7; margin-bottom: 15px; }
+        .status-box pre { color: #aaa; font-size: 13px; white-space: pre-wrap; }
+        .badge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 11px; }
+        .badge-online { background: #1b5e20; color: #66bb6a; }
+        .badge-offline { background: #b71c1c33; color: #ef5350; }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <h2>🎓 Universitet PBX</h2>
+        <a href="/" class="active">📊 Dashboard</a>
+        <a href="/extensions">📞 Extensionlar</a>
+        <a href="/cdr">📋 Qo'ng'iroqlar</a>
+        <a href="/monitoring">🖥 Monitoring</a>
+    </div>
+    <div class="main">
+        <div class="header">
+            <h1>Boshqaruv Paneli</h1>
+            <span style="color:#888">{{ uptime }}</span>
+        </div>
+        <div class="cards">
+            <div class="card green">
+                <div class="number">{{ online }}</div>
+                <div class="label">Online Foydalanuvchilar</div>
+            </div>
+            <div class="card">
+                <div class="number">{{ ext_count }}</div>
+                <div class="label">Jami Extensionlar</div>
+            </div>
+            <div class="card orange">
+                <div class="number">{{ channels.split('\n')[0].split()[0] if channels else '0' }}</div>
+                <div class="label">Faol Qo'ng'iroqlar</div>
+            </div>
+            <div class="card red">
+                <div class="number">{{ cdr_count }}</div>
+                <div class="label">Jami CDR Yozuvlar</div>
+            </div>
+        </div>
+        <div class="status-box">
+            <h3>Server Holati</h3>
+            <pre>{{ uptime }}
+{{ channels }}</pre>
+        </div>
+    </div>
+    <script>
+        setInterval(() => {
+            fetch('/api/status').then(r=>r.json()).then(d => {
+                document.querySelector('.card.green .number').textContent = d.online_peers;
+            });
+        }, 5000);
+    </script>
+</body>
+</html>
