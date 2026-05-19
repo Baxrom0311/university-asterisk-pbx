@@ -67,11 +67,13 @@
         </div>
     </div>
     <script>
-        setInterval(() => {
-            fetch('/api/status').then(r=>r.json()).then(d => {
-                document.querySelector('.card.green .number').textContent = d.online_peers;
-            });
-        }, 5000);
+        const evtSource = new EventSource('/api/stream');
+        evtSource.onmessage = (e) => {
+            const d = JSON.parse(e.data);
+            document.querySelector('.card.green .number').textContent = d.online_peers;
+            document.querySelector('.card.orange .number').textContent = d.active_calls;
+            document.querySelector('.header span').textContent = '🟢 Live: ' + d.timestamp;
+        };
     </script>
 </body>
 </html>

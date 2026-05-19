@@ -1,9 +1,10 @@
-from flask import Flask, render_template, request, jsonify, redirect, url_for
+from flask import Flask, render_template, request, jsonify, redirect, url_for, Response
 from flask_cors import CORS
 import subprocess
 import sqlite3
 import os
 import json
+import time
 from datetime import datetime
 
 app = Flask(__name__)
@@ -183,6 +184,28 @@ def api_status():
         'active_calls': active,
         'timestamp': datetime.now().isoformat()
     })
+
+@app.route('/api/stream')
+def api_stream():
+    """Server-Sent Events - real-time yangilanish"""
+    def generate():
+        while True:
+            peers = run_asterisk("sip show peers")
+            channels = run_asterisk("core show calls")
+            online = peers.count("OK")
+            active = "0"
+            for line in channels.split('\n'):
+                if 'active call' in line:
+                    active = line.split()[0]
+                    break
+            data = json.dumps({
+                'online_peers': online,
+                'active_calls': active,
+                'timestamp': datetime.now().strftime('%H:%M:%S')
+            })
+            yield f"data: {data}\n\n"
+            time.sleep(3)
+    return Response(generate(), mimetype='text/event-stream')
 
 @app.route('/api/cdr/log', methods=['POST'])
 def log_cdr():
